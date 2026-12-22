@@ -94,7 +94,7 @@
   (pad "MP" smd rect (at 10.35 -3) (size 1.2 2.75) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp 923d47e2-1fee-5451-8b3d-a872c0eb5435))
   (pad "" np_thru_hole circle (at -10 1.5) (size 1.1 1.1) (drill 1.1) (layers "*.Cu" "*.Mask") (tstamp 52895304-7218-574d-a62d-7dcbe87193ba))
   (pad "" np_thru_hole circle (at 10 1.5) (size 1.6 1.6) (drill 1.6) (layers "*.Cu" "*.Mask") (tstamp 0a2614b9-b08b-5afd-88bb-15bc6e346aae))
-  (model "../../3dmodels/M2_Socket.3dshapes/M2_Socket_KeyA_H3.2.step"
+  (model "../../3dmodels/SSD_M2.3dshapes/M2_Socket_KeyA_H3.2.step"
     (offset (xyz 0 0 0))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 0))

@@ -2,7 +2,7 @@
 
 Symbol, footprint KiCad và model 3D STEP cho socket M.2 (NGFF) và SSD NVMe hoặc SATA. Có socket Key M, B, E, A, mười chiều cao từ 2.3 đến 8.5 mm, loại đứng và mid-mount, SSD cỡ 2230, 2242, 2260, 2280 và 22110, cùng standoff đi kèm.
 
-Chỉ cần đặt một symbol, ví dụ `M2_Slot_KeyM_H4.2_2280`, rồi cập nhật PCB: footprint vào mạch có sẵn socket, viền SSD, lỗ standoff và model 3D của cả ba.
+Chỉ cần đặt một symbol, ví dụ `M2_Slot_KeyM_H4.2_2280`, rồi cập nhật PCB: footprint vào mạch có sẵn socket, viền SSD, lỗ standoff và một model 3D trọn bộ: socket, SSD, standoff và ốc.
 
 *[English](README.md)*
 
@@ -19,14 +19,14 @@ Chỉ cần đặt một symbol, ví dụ `M2_Slot_KeyM_H4.2_2280`, rồi cập 
 | [`M2_Standoff`](#standoff) | 18 | Standoff dán SMT cho từng chiều cao, loại phẳng M3 và loại có gờ M2 |
 | [`SSD_M2`](#symbols) (symbol) | 169 | Mỗi slot, socket và standoff ở trên có một symbol trùng tên, thêm năm symbol để bạn tự chọn footprint |
 
-79 model STEP (41 socket, 20 SSD, 18 standoff) đều được dựng mới, không kèm file CAD của hãng nào.
+174 file STEP đều được dựng mới: 95 bộ hoàn chỉnh (socket, SSD, standoff và ốc trong một file) và 79 linh kiện rời (41 socket, 20 SSD, 18 standoff). Không kèm file CAD của hãng nào.
 
 Các phần khác trong trang: [cài đặt](#install), [chọn chiều cao](#height), [cách dùng](#use), [bảng chân](#pins), [kích thước và nguồn](#dimensions), [đã kiểm tra những gì](#tested).
 
 ```
 symbols/      SSD_M2.kicad_sym
 footprints/   năm thư viện .pretty, 214 footprint
-3dmodels/     79 file STEP
+3dmodels/     một thư mục SSD_M2.3dshapes: 95 bộ hoàn chỉnh, 79 linh kiện rời
 images/       mỗi linh kiện một ảnh, tên ảnh trùng tên linh kiện
 ```
 
@@ -89,11 +89,13 @@ H2.3 đến H6.7 dùng chung một land pattern, nên đổi chiều cao socket 
 
 **Slot.** Trong Schematic Editor, bấm A rồi gõ thứ bạn cần, ví dụ `KeyM 2280`. Tên có dạng `M2_Slot_Key<khóa>_H<chiều cao socket>_<cỡ SSD>`. Sau khi *Update PCB from Schematic*, socket, SSD và lỗ standoff đã nằm trên mạch, trong 3D cũng vậy. Viền SSD được in trên silkscreen, courtyard phủ cả thanh SSD lẫn standoff, nên DRC sẽ báo mọi linh kiện nằm dưới SSD.
 
+**Model 3D.** Mỗi slot có một file STEP trùng tên footprint, trong đó socket, SSD, standoff và ốc đã nằm đúng vị trí. Footprint tự nạp file này. Muốn thêm bằng tay vào footprint khác thì mở *Footprint Properties > 3D Models*, chọn `3dmodels/SSD_M2.3dshapes/M2_Slot_Key<khóa>_H<chiều cao>_<cỡ>.step`, để offset và rotation bằng 0, scale bằng 1: gốc của model là tâm land pattern. Chép riêng một file `.kicad_mod` sang thư viện khác thì footprint mất model, vì đường dẫn là tương đối. Khi đó hãy add cả thư mục thư viện, hoặc chọn lại file.
+
 **Kiểu chân.** Mỗi chân mang chiều tín hiệu nhìn từ mạch chủ: PETp0 là input vì mạch chủ phát vào đó. Nếu symbol của mạch chủ cũng khai đúng kiểu chân thì ERC cho qua khi TX nối PET và RX nối PER, còn nối chéo sẽ bị báo lỗi. Chân `MP` nối GND. Đó là tên pad của hai tai kim loại và của standoff.
 
 **Dùng với symbol có sẵn của KiCad.** Số pad khớp với `Connector:Bus_M.2_Socket_A`, `_B`, `_E`, `_M`. Các symbol này không có chân `MP` nên hai tai và standoff để trống, và nếu bật lọc theo số chân thì KiCad sẽ ẩn footprint của bộ này. Danh sách lọc đó lại có `Connector_PCBEdge:M.2_*`. Đó là cạnh cắm của card M.2 chứ không phải socket: thứ tự chân bị lật ngược và một nửa số chân nằm ở mặt dưới.
 
-**Standoff.** Footprint loại Slot đã có sẵn lỗ: lỗ mạ 4.20 mm, pad 6.50 mm, đồng tâm với khuyết tròn ở đuôi SSD, dùng cho standoff dán SMT có chiều cao ghi trong bảng trên. Model 3D hiện loại có gờ M2, riêng H2.3 đến H2.8 là loại phẳng M3. Cả hai loại dùng chung một pad. Khi đó standoff không có dòng riêng trong BOM. Nếu cần, đặt thêm một symbol như `M2_Standoff_H4.2_L2.45_M2` rồi tick *Exclude from board* trong phần thuộc tính.
+**Standoff.** Footprint loại Slot đã có sẵn lỗ: lỗ mạ 4.20 mm, pad 6.50 mm, đồng tâm với khuyết tròn ở đuôi SSD, dùng cho standoff dán SMT có chiều cao ghi trong bảng trên. Model 3D hiện loại có gờ M2 với ốc M2, riêng H2.3 đến H2.8 là loại phẳng M3 với ốc M3. Cả hai loại dùng chung một pad. Khi đó standoff không có dòng riêng trong BOM. Nếu cần, đặt thêm một symbol như `M2_Standoff_H4.2_L2.45_M2` rồi tick *Exclude from board* trong phần thuộc tính.
 
 Nếu dùng `M2_Socket` hoặc `M2_SSD_Outline` thì tự thêm footprint từ `M2_Standoff`: chọn nó, chuột phải, *Position Relative To...*, chọn socket làm mốc, nhập X = 0 và:
 
@@ -107,7 +109,7 @@ Nếu dùng `M2_Socket` hoặc `M2_SSD_Outline` thì tự thêm footprint từ `
 
 Các số này tính khi socket ở góc xoay 0. Cần xoay thì xoay socket và standoff cùng lúc sau đó.
 
-**Slot gộp 2230-2280.** Có đủ bốn lỗ standoff. Chỉ gắn standoff đang dùng: standoff nằm dưới một thanh SSD hai mặt dài hơn sẽ chạm linh kiện của nó.
+**Slot gộp 2230-2280.** Có đủ bốn lỗ standoff. Chỉ gắn standoff đang dùng: standoff nằm dưới một thanh SSD hai mặt dài hơn sẽ chạm linh kiện của nó. Model 3D hiện SSD cỡ 2280. Muốn cỡ khác thì chọn bộ của cỡ đó, ví dụ `M2_Slot_KeyM_H4.2_2242.step`.
 
 **Chỉ dùng viền SSD.** Đặt hai vòng tròn của `M2_SSD_*` trùng hai lỗ chốt của socket bạn đang có. Chọn đúng chiều cao của socket, vì nó quyết định cao độ của model 3D.
 
@@ -142,7 +144,7 @@ Socket, SSD và lỗ standoff trong cùng một linh kiện. Symbol có tên gi�
 
 #### Slot KeyM H2.3
 
-Model 3D: <code>M2_Socket_KeyM_H2.3</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.3_L0.35_M3</code>
+Model 3D: <code>M2_Slot_KeyM_H2.3_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.3_2230.png" width="400" alt="M2_Slot_KeyM_H2.3_2230"></td><td><a id="m2_slot_keym_h2.3_2230"></a><b><code>M2_Slot_KeyM_H2.3_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa M<br>Socket: Key M, cao tối đa 2.25 mm<br>Card: cách mặt PCB 0.40 mm<br>Standoff: 0.35 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: chỉ theo spec M.2</td></tr>
@@ -155,7 +157,7 @@ Model 3D: <code>M2_Socket_KeyM_H2.3</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</c
 
 #### Slot KeyM H2.5
 
-Model 3D: <code>M2_Socket_KeyM_H2.5</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.5_L0.55_M3</code>
+Model 3D: <code>M2_Slot_KeyM_H2.5_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.5_2230.png" width="400" alt="M2_Slot_KeyM_H2.5_2230"></td><td><a id="m2_slot_keym_h2.5_2230"></a><b><code>M2_Slot_KeyM_H2.5_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa M<br>Socket: Key M, cao tối đa 2.45 mm<br>Card: cách mặt PCB 0.60 mm<br>Standoff: 0.55 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT245M0x001</td></tr>
@@ -168,7 +170,7 @@ Model 3D: <code>M2_Socket_KeyM_H2.5</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</c
 
 #### Slot KeyM H2.8
 
-Model 3D: <code>M2_Socket_KeyM_H2.8</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.8_L0.80_M3</code>
+Model 3D: <code>M2_Slot_KeyM_H2.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.8_2230.png" width="400" alt="M2_Slot_KeyM_H2.8_2230"></td><td><a id="m2_slot_keym_h2.8_2230"></a><b><code>M2_Slot_KeyM_H2.8_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa M<br>Socket: Key M, cao tối đa 2.75 mm<br>Card: cách mặt PCB 0.85 mm<br>Standoff: 0.80 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT275M0x001</td></tr>
@@ -181,7 +183,7 @@ Model 3D: <code>M2_Socket_KeyM_H2.8</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyM</c
 
 #### Slot KeyM H3.2
 
-Model 3D: <code>M2_Socket_KeyM_H3.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H3.2_L1.45_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H3.2_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H3.2_2230.png" width="400" alt="M2_Slot_KeyM_H3.2_2230"></td><td><a id="m2_slot_keym_h3.2_2230"></a><b><code>M2_Slot_KeyM_H3.2_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao tối đa 3.20 mm<br>Card: cách mặt PCB 1.50 mm<br>Standoff: 1.45 mm, M2, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT320M0x001, Foxconn AS0BC2x-S30Bx-7H</td></tr>
@@ -194,7 +196,7 @@ Model 3D: <code>M2_Socket_KeyM_H3.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H4.2
 
-Model 3D: <code>M2_Socket_KeyM_H4.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H4.2_L2.45_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H4.2_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H4.2_2230.png" width="400" alt="M2_Slot_KeyM_H4.2_2230"></td><td><a id="m2_slot_keym_h4.2_2230"></a><b><code>M2_Slot_KeyM_H4.2_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao tối đa 4.20 mm<br>Card: cách mặt PCB 2.50 mm<br>Standoff: 2.45 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 0.8 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT420M0x001</td></tr>
@@ -207,7 +209,7 @@ Model 3D: <code>M2_Socket_KeyM_H4.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H4.8
 
-Model 3D: <code>M2_Socket_KeyM_H4.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H4.8_L3.15_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H4.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H4.8_2230.png" width="400" alt="M2_Slot_KeyM_H4.8_2230"></td><td><a id="m2_slot_keym_h4.8_2230"></a><b><code>M2_Slot_KeyM_H4.8_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao 4.80 mm<br>Card: cách mặt PCB 3.20 mm<br>Standoff: 3.15 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 1.5 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Foxconn AS0BC2x-S48Bx-7H</td></tr>
@@ -220,7 +222,7 @@ Model 3D: <code>M2_Socket_KeyM_H4.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H5.8
 
-Model 3D: <code>M2_Socket_KeyM_H5.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H5.8_L4.00_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H5.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H5.8_2230.png" width="400" alt="M2_Slot_KeyM_H5.8_2230"></td><td><a id="m2_slot_keym_h5.8_2230"></a><b><code>M2_Slot_KeyM_H5.8_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao tối đa 5.80 mm<br>Card: cách mặt PCB 4.05 mm<br>Standoff: 4.00 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 2.4 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT580M0x001</td></tr>
@@ -233,7 +235,7 @@ Model 3D: <code>M2_Socket_KeyM_H5.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H6.4
 
-Model 3D: <code>M2_Socket_KeyM_H6.4</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H6.4_L4.87_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H6.4_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H6.4_2230.png" width="400" alt="M2_Slot_KeyM_H6.4_2230"></td><td><a id="m2_slot_keym_h6.4_2230"></a><b><code>M2_Slot_KeyM_H6.4_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao 6.40 mm<br>Card: cách mặt PCB 4.92 mm<br>Standoff: 4.87 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 3.2 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Foxconn 2E0BC2x-S64BM-xH</td></tr>
@@ -246,7 +248,7 @@ Model 3D: <code>M2_Socket_KeyM_H6.4</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H6.7
 
-Model 3D: <code>M2_Socket_KeyM_H6.7</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H6.7_L4.95_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H6.7_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H6.7_2230.png" width="400" alt="M2_Slot_KeyM_H6.7_2230"></td><td><a id="m2_slot_keym_h6.7_2230"></a><b><code>M2_Slot_KeyM_H6.7_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao 6.70 mm<br>Card: cách mặt PCB 5.00 mm<br>Standoff: 4.95 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 3.3 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT670M0x412</td></tr>
@@ -259,7 +261,7 @@ Model 3D: <code>M2_Socket_KeyM_H6.7</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 
 #### Slot KeyM H8.5
 
-Model 3D: <code>M2_Socket_KeyM_H8.5</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</code>, <code>M2_Standoff_H8.5_L6.60_M2</code>
+Model 3D: <code>M2_Slot_KeyM_H8.5_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H8.5_2230.png" width="400" alt="M2_Slot_KeyM_H8.5_2230"></td><td><a id="m2_slot_keym_h8.5_2230"></a><b><code>M2_Slot_KeyM_H8.5_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa M<br>Socket: Key M, cao 8.50 mm<br>Card: cách mặt PCB 6.66 mm<br>Standoff: 6.60 mm, M2, tại (0, 29.10)<br>Dưới SSD: linh kiện cao tối đa 5.0 mm<br>Diện tích trên PCB: 23.00 × 37.325 mm<br>Bản vẽ: Foxconn AS0BC2x-S85Bx-7H</td></tr>
@@ -273,7 +275,7 @@ Model 3D: <code>M2_Socket_KeyM_H8.5</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyM</c
 <a id="slot-b"></a>
 ## M2_Slot_KeyB
 
-Tương tự cho socket Key B. Model 3D là SSD có cạnh cắm B+M.
+Tương tự cho socket Key B. SSD trong model 3D có cạnh cắm B+M.
 
 Đi tới linh kiện:
 
@@ -291,7 +293,7 @@ Tương tự cho socket Key B. Model 3D là SSD có cạnh cắm B+M.
 
 #### Slot KeyB H2.3
 
-Model 3D: <code>M2_Socket_KeyB_H2.3</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.3_L0.35_M3</code>
+Model 3D: <code>M2_Slot_KeyB_H2.3_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.3_2230.png" width="400" alt="M2_Slot_KeyB_H2.3_2230"></td><td><a id="m2_slot_keyb_h2.3_2230"></a><b><code>M2_Slot_KeyB_H2.3_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa B+M<br>Socket: Key B, cao tối đa 2.25 mm<br>Card: cách mặt PCB 0.40 mm<br>Standoff: 0.35 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: chỉ theo spec M.2</td></tr>
@@ -303,7 +305,7 @@ Model 3D: <code>M2_Socket_KeyB_H2.3</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</
 
 #### Slot KeyB H2.5
 
-Model 3D: <code>M2_Socket_KeyB_H2.5</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.5_L0.55_M3</code>
+Model 3D: <code>M2_Slot_KeyB_H2.5_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.5_2230.png" width="400" alt="M2_Slot_KeyB_H2.5_2230"></td><td><a id="m2_slot_keyb_h2.5_2230"></a><b><code>M2_Slot_KeyB_H2.5_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa B+M<br>Socket: Key B, cao tối đa 2.45 mm<br>Card: cách mặt PCB 0.60 mm<br>Standoff: 0.55 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT245B0x001</td></tr>
@@ -315,7 +317,7 @@ Model 3D: <code>M2_Socket_KeyB_H2.5</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</
 
 #### Slot KeyB H2.8
 
-Model 3D: <code>M2_Socket_KeyB_H2.8</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.8_L0.80_M3</code>
+Model 3D: <code>M2_Slot_KeyB_H2.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.8_2230.png" width="400" alt="M2_Slot_KeyB_H2.8_2230"></td><td><a id="m2_slot_keyb_h2.8_2230"></a><b><code>M2_Slot_KeyB_H2.8_2230</code></b><br>SSD: 2230 (22 × 30), một mặt, khóa B+M<br>Socket: Key B, cao tối đa 2.75 mm<br>Card: cách mặt PCB 0.85 mm<br>Standoff: 0.80 mm, M3, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT275B0x001</td></tr>
@@ -327,7 +329,7 @@ Model 3D: <code>M2_Socket_KeyB_H2.8</code>, <code>SSD_M2_&lt;cỡ&gt;_S2_KeyBM</
 
 #### Slot KeyB H3.2
 
-Model 3D: <code>M2_Socket_KeyB_H3.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H3.2_L1.45_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H3.2_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H3.2_2230.png" width="400" alt="M2_Slot_KeyB_H3.2_2230"></td><td><a id="m2_slot_keyb_h3.2_2230"></a><b><code>M2_Slot_KeyB_H3.2_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao tối đa 3.20 mm<br>Card: cách mặt PCB 1.50 mm<br>Standoff: 1.45 mm, M2, tại (0, 29.75)<br>Dưới SSD: không đặt linh kiện<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT320B0x001, Foxconn AS0BC2x-S30Bx-7H</td></tr>
@@ -339,7 +341,7 @@ Model 3D: <code>M2_Socket_KeyB_H3.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</
 
 #### Slot KeyB H4.2
 
-Model 3D: <code>M2_Socket_KeyB_H4.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H4.2_L2.45_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H4.2_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H4.2_2230.png" width="400" alt="M2_Slot_KeyB_H4.2_2230"></td><td><a id="m2_slot_keyb_h4.2_2230"></a><b><code>M2_Slot_KeyB_H4.2_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao tối đa 4.20 mm<br>Card: cách mặt PCB 2.50 mm<br>Standoff: 2.45 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 0.8 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT420B0x001</td></tr>
@@ -351,7 +353,7 @@ Model 3D: <code>M2_Socket_KeyB_H4.2</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</
 
 #### Slot KeyB H4.8
 
-Model 3D: <code>M2_Socket_KeyB_H4.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H4.8_L3.15_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H4.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H4.8_2230.png" width="400" alt="M2_Slot_KeyB_H4.8_2230"></td><td><a id="m2_slot_keyb_h4.8_2230"></a><b><code>M2_Slot_KeyB_H4.8_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao 4.80 mm<br>Card: cách mặt PCB 3.20 mm<br>Standoff: 3.15 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 1.5 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Foxconn AS0BC2x-S48Bx-7H</td></tr>
@@ -363,7 +365,7 @@ Model 3D: <code>M2_Socket_KeyB_H4.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</
 
 #### Slot KeyB H5.8
 
-Model 3D: <code>M2_Socket_KeyB_H5.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H5.8_L4.00_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H5.8_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H5.8_2230.png" width="400" alt="M2_Slot_KeyB_H5.8_2230"></td><td><a id="m2_slot_keyb_h5.8_2230"></a><b><code>M2_Slot_KeyB_H5.8_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao tối đa 5.80 mm<br>Card: cách mặt PCB 4.05 mm<br>Standoff: 4.00 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 2.4 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT580B0x001</td></tr>
@@ -375,7 +377,7 @@ Model 3D: <code>M2_Socket_KeyB_H5.8</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</
 
 #### Slot KeyB H6.7
 
-Model 3D: <code>M2_Socket_KeyB_H6.7</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H6.7_L4.95_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H6.7_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H6.7_2230.png" width="400" alt="M2_Slot_KeyB_H6.7_2230"></td><td><a id="m2_slot_keyb_h6.7_2230"></a><b><code>M2_Slot_KeyB_H6.7_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao 6.70 mm<br>Card: cách mặt PCB 5.00 mm<br>Standoff: 4.95 mm, M2, tại (0, 29.75)<br>Dưới SSD: linh kiện cao tối đa 3.3 mm<br>Diện tích trên PCB: 23.00 × 38.15 mm<br>Bản vẽ: Amphenol MDT670B0x412</td></tr>
@@ -387,7 +389,7 @@ Model 3D: <code>M2_Socket_KeyB_H6.7</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</
 
 #### Slot KeyB H8.5
 
-Model 3D: <code>M2_Socket_KeyB_H8.5</code>, <code>SSD_M2_&lt;cỡ&gt;_D2_KeyBM</code>, <code>M2_Standoff_H8.5_L6.60_M2</code>
+Model 3D: <code>M2_Slot_KeyB_H8.5_&lt;cỡ&gt;.step</code>, một file có đủ socket, SSD, standoff và ốc
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H8.5_2230.png" width="400" alt="M2_Slot_KeyB_H8.5_2230"></td><td><a id="m2_slot_keyb_h8.5_2230"></a><b><code>M2_Slot_KeyB_H8.5_2230</code></b><br>SSD: 2230 (22 × 30), hai mặt, khóa B+M<br>Socket: Key B, cao 8.50 mm<br>Card: cách mặt PCB 6.66 mm<br>Standoff: 6.60 mm, M2, tại (0, 29.10)<br>Dưới SSD: linh kiện cao tối đa 5.0 mm<br>Diện tích trên PCB: 23.00 × 37.325 mm<br>Bản vẽ: Foxconn AS0BC2x-S85Bx-7H</td></tr>
@@ -867,6 +869,8 @@ Bước chân 0.50. Chân lẻ n nằm tại X = -9.25 + 0.25 (n - 1), chân ch�
 
 **Model SSD.** Viền card theo [1] hình 15 đến 19: rộng 22.00, dày 0.80, lưỡi cắm 19.85, vai ở 4.00, khuyết khóa 1.20 x 3.50, khuyết tròn Ø3.50 ở đuôi. Linh kiện nằm sau mốc 4.00 ở mặt trên và 5.20 ở mặt dưới, cao dưới 1.35, tức loại S2 (một mặt) và D2 (hai mặt). Cách bố trí linh kiện là mẫu chung hợp lý, không sao chép sản phẩm nào.
 
+**Ốc.** Ốc đầu dẹt (wafer head) theo [1] mục 2.5.5: phương án 1 (M3, hình 75) đi với standoff phẳng, phương án 3 (M2, hình 77) đi với standoff có gờ. Đầu ốc vẽ ở kích thước tối đa Ø5.00 x 1.20, thân dài 2.00 (M3) hoặc 2.50 (M2) như số in trong hai hình. Phần chữ của [1] ghi 2 mm là đủ cho mọi standoff và để người thiết kế tự chọn, nên hãy chọn ốc theo standoff bạn mua. Ren không được vẽ, rãnh chữ thập chỉ để minh họa.
+
 ![Model SSD](images/ssd_models.png)
 
 **Chưa có:** khóa C, D, F đến L (dự phòng), card WWAN rộng 30 mm, SSD rộng 25 mm (2580, 25110), tản nhiệt, và các socket có land pattern riêng.
@@ -891,7 +895,7 @@ Bước chân 0.50. Chân lẻ n nằm tại X = -9.25 + 0.25 (n - 1), chân ch�
 - KiCad 10.0.6, đi từ schematic sang PCB: Compute Module 4 nối với slot Key M 2280 qua ERC ở mọi net PCIe, nối chéo TX/RX thì bị báo, và mọi pad đều nhận đúng net.
 - KiCad 10.0.6 và 7.0.11: cả 214 footprint nạp được và qua DRC với luật mặc định, kể cả khi có standoff. Cả hai bản đều tìm được model 3D mà không cần biến đường dẫn.
 - KiCad 10.0.6: đặt thử một linh kiện dưới từng viền trong 155 viền SSD, lần nào DRC cũng báo. Cửa sổ 3D và file STEP xuất ra có đủ model, đúng vị trí.
-- Model STEP: socket, card và standoff không cắt vào nhau ở mọi chiều cao và loại khóa, mọi chân tiếp xúc đều chạm đúng chân vàng. Trong sáu slot xuất từ KiCad, lỗ trên PCB, standoff và khuyết tròn của SSD trùng trục với nhau.
+- Model STEP: socket, card, standoff và ốc không cắt vào nhau ở mọi chiều cao và loại khóa, mọi chân tiếp xúc đều chạm đúng chân vàng. Cả 95 bộ đã được so với linh kiện rời: đủ khối, đúng màu, đúng vị trí. Trong sáu slot xuất từ KiCad, lỗ trên PCB, standoff và khuyết tròn của SSD trùng trục với nhau.
 - H4.2 và H5.8: cao độ card còn được đối chiếu với model 3D gốc của Amphenol cho hai loại socket này (không kèm trong repo). Card khớp với khe của chúng, sai lệch không quá 0.03 mm, và tiếp xúc đủ 67 chân.
 
 **Chưa kiểm tra: mạch thật.** Trước khi đặt mạch, hãy đối chiếu footprint với datasheet của đúng mã socket bạn mua, hoặc in tỉ lệ 1:1 để ướm thử.

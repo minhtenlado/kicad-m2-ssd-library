@@ -47,7 +47,7 @@
   (fp_line (start -3.6 38.15) (end -3.6 42.25) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 982bf42b-230b-5634-92b5-f957b9556502))
   (fp_line (start -3.6 42.25) (end -11.5 42.25) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 6a21f84c-0da1-5846-89bf-106a042c613c))
   (fp_line (start -11.5 42.25) (end -11.5 5.05) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (tstamp 73acf831-dc24-5701-bd8b-4e8ea9a5c920))
-  (model "../../3dmodels/M2_SSD.3dshapes/SSD_M2_2242_D2_KeyM.step"
+  (model "../../3dmodels/SSD_M2.3dshapes/SSD_M2_2242_D2_KeyM.step"
     (offset (xyz 0 0.25 3.2))
     (scale (xyz 1 1 1))
     (rotate (xyz 0 0 0))

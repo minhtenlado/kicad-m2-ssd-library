@@ -2,7 +2,7 @@
 
 KiCad symbols, footprints and 3D STEP models for M.2 (NGFF) connectors and NVMe or SATA SSDs. Sockets with key M, B, E and A, ten heights from 2.3 to 8.5 mm, vertical and mid-mount types, SSD sizes 2230, 2242, 2260, 2280 and 22110, and the stand-offs that go with them.
 
-Place one symbol, for example `M2_Slot_KeyM_H4.2_2280`, and update the PCB: the footprint arrives with the socket, the SSD outline, the stand-off hole and the 3D models of all three.
+Place one symbol, for example `M2_Slot_KeyM_H4.2_2280`, and update the PCB: the footprint arrives with the socket, the SSD outline, the stand-off hole and one 3D model of the complete set: socket, SSD, stand-off and screw.
 
 *[Tiếng Việt](README.vi.md)*
 
@@ -19,14 +19,14 @@ Place one symbol, for example `M2_Slot_KeyM_H4.2_2280`, and update the PCB: the 
 | [`M2_Standoff`](#standoff) | 18 | SMT stand-offs for every height, flat M3 and shouldered M2 |
 | [`SSD_M2`](#symbols) (symbols) | 169 | One symbol for every slot, socket and stand-off above, plus five without a fixed footprint |
 
-The 79 STEP models (41 sockets, 20 SSDs, 18 stand-offs) are drawn from scratch. No manufacturer CAD files are included.
+The 174 STEP files are drawn from scratch: 95 complete sets (socket, SSD, stand-off and screw in one file) and 79 single parts (41 sockets, 20 SSDs, 18 stand-offs). No manufacturer CAD files are included.
 
 More on this page: [install](#install), [choose a height](#height), [use](#use), [pin tables](#pins), [dimensions and sources](#dimensions), [what was tested](#tested).
 
 ```
 symbols/      SSD_M2.kicad_sym
 footprints/   five .pretty libraries, 214 footprints
-3dmodels/     79 STEP files
+3dmodels/     one folder, SSD_M2.3dshapes: 95 complete sets, 79 single parts
 images/       one picture per part, same name as the part
 ```
 
@@ -89,11 +89,13 @@ H2.3 to H6.7 share one land pattern, so the board can stay the same when the soc
 
 **Slot.** Press A in the schematic editor and type what you need, for example `KeyM 2280`. The names read `M2_Slot_Key<key>_H<socket height>_<SSD size>`. After *Update PCB from Schematic* the socket, the SSD and the stand-off hole are on the board, in 3D as well. The outline is printed on the silkscreen and the courtyard covers module and stand-off, so DRC reports every part that ends up under the SSD.
 
+**3D model.** Each slot has one STEP file, named like the footprint, with socket, SSD, stand-off and screw in place. The footprints load it by themselves. To add it by hand to another footprint, open *Footprint Properties > 3D Models*, choose `3dmodels/SSD_M2.3dshapes/M2_Slot_Key<key>_H<height>_<size>.step` and leave offset and rotation at 0 and scale at 1: the origin is the centre of the land pattern. A single `.kicad_mod` copied into another library loses its model, because the path is relative. Add the library folder instead, or choose the file again.
+
 **Pin types.** Each pin has the direction the host board sees: PETp0 is an input, because the host drives it. If the pins of the host symbol are typed as well, ERC passes when host TX goes to PET and host RX to PER, and reports a swapped pair. Connect `MP` to GND. It is the pad name of the metal tabs and of the stand-off.
 
 **With KiCad's own symbols.** Pad numbers match `Connector:Bus_M.2_Socket_A`, `_B`, `_E` and `_M`. These have no `MP` pin, so tabs and stand-off stay unconnected, and a footprint search that filters by pin count hides the footprints of this library. The same search offers `Connector_PCBEdge:M.2_*`. That is the edge of an M.2 card, not a socket: its pins are mirrored and half of them are on the back.
 
-**Stand-off.** The slot footprints have the hole already: 4.20 mm plated, 6.50 mm pad, centred on the half hole of the SSD, for an SMT stand-off of the height given in the table above. The 3D model shows the shouldered M2 type, for H2.3 to H2.8 the flat M3 type. Both fit the same pad. The stand-off then has no line of its own in the BOM. If you want one, place a symbol such as `M2_Standoff_H4.2_L2.45_M2` and tick *Exclude from board* in its properties.
+**Stand-off.** The slot footprints have the hole already: 4.20 mm plated, 6.50 mm pad, centred on the half hole of the SSD, for an SMT stand-off of the height given in the table above. The 3D model shows the shouldered M2 type with an M2 screw, for H2.3 to H2.8 the flat M3 type with an M3 screw. Both fit the same pad. The stand-off then has no line of its own in the BOM. If you want one, place a symbol such as `M2_Standoff_H4.2_L2.45_M2` and tick *Exclude from board* in its properties.
 
 If you work with `M2_Socket` or `M2_SSD_Outline` instead, add a footprint from `M2_Standoff`: select it, right-click, *Position Relative To...*, pick the socket and enter X 0 and:
 
@@ -107,7 +109,7 @@ If you work with `M2_Socket` or `M2_SSD_Outline` instead, add a footprint from `
 
 These offsets are for a socket at rotation 0. Turn socket and stand-off together afterwards.
 
-**Combined 2230-2280 slot.** It has all four stand-off holes. Fit only the stand-off that is in use: one that stays under a longer double-sided SSD touches its components.
+**Combined 2230-2280 slot.** It has all four stand-off holes. Fit only the stand-off that is in use: one that stays under a longer double-sided SSD touches its components. The 3D model shows a 2280 SSD. For another size choose the set of that size, for example `M2_Slot_KeyM_H4.2_2242.step`.
 
 **Outline only.** Put the two circles of `M2_SSD_*` on the peg holes of your own socket. Pick the height class of that socket, it sets the height of the 3D model.
 
@@ -142,7 +144,7 @@ Jump to a part:
 
 #### Slot KeyM H2.3
 
-3D models: <code>M2_Socket_KeyM_H2.3</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.3_L0.35_M3</code>
+3D model: <code>M2_Slot_KeyM_H2.3_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.3_2230.png" width="400" alt="M2_Slot_KeyM_H2.3_2230"></td><td><a id="m2_slot_keym_h2.3_2230"></a><b><code>M2_Slot_KeyM_H2.3_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key M<br>Socket: key M, 2.25 mm max<br>Card: 0.40 mm above the PCB<br>Stand-off: 0.35 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: M.2 specification only</td></tr>
@@ -155,7 +157,7 @@ Jump to a part:
 
 #### Slot KeyM H2.5
 
-3D models: <code>M2_Socket_KeyM_H2.5</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.5_L0.55_M3</code>
+3D model: <code>M2_Slot_KeyM_H2.5_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.5_2230.png" width="400" alt="M2_Slot_KeyM_H2.5_2230"></td><td><a id="m2_slot_keym_h2.5_2230"></a><b><code>M2_Slot_KeyM_H2.5_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key M<br>Socket: key M, 2.45 mm max<br>Card: 0.60 mm above the PCB<br>Stand-off: 0.55 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT245M0x001</td></tr>
@@ -168,7 +170,7 @@ Jump to a part:
 
 #### Slot KeyM H2.8
 
-3D models: <code>M2_Socket_KeyM_H2.8</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyM</code>, <code>M2_Standoff_H2.8_L0.80_M3</code>
+3D model: <code>M2_Slot_KeyM_H2.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H2.8_2230.png" width="400" alt="M2_Slot_KeyM_H2.8_2230"></td><td><a id="m2_slot_keym_h2.8_2230"></a><b><code>M2_Slot_KeyM_H2.8_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key M<br>Socket: key M, 2.75 mm max<br>Card: 0.85 mm above the PCB<br>Stand-off: 0.80 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT275M0x001</td></tr>
@@ -181,7 +183,7 @@ Jump to a part:
 
 #### Slot KeyM H3.2
 
-3D models: <code>M2_Socket_KeyM_H3.2</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H3.2_L1.45_M2</code>
+3D model: <code>M2_Slot_KeyM_H3.2_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H3.2_2230.png" width="400" alt="M2_Slot_KeyM_H3.2_2230"></td><td><a id="m2_slot_keym_h3.2_2230"></a><b><code>M2_Slot_KeyM_H3.2_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 3.20 mm max<br>Card: 1.50 mm above the PCB<br>Stand-off: 1.45 mm, M2, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT320M0x001, Foxconn AS0BC2x-S30Bx-7H</td></tr>
@@ -194,7 +196,7 @@ Jump to a part:
 
 #### Slot KeyM H4.2
 
-3D models: <code>M2_Socket_KeyM_H4.2</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H4.2_L2.45_M2</code>
+3D model: <code>M2_Slot_KeyM_H4.2_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H4.2_2230.png" width="400" alt="M2_Slot_KeyM_H4.2_2230"></td><td><a id="m2_slot_keym_h4.2_2230"></a><b><code>M2_Slot_KeyM_H4.2_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 4.20 mm max<br>Card: 2.50 mm above the PCB<br>Stand-off: 2.45 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 0.8 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT420M0x001</td></tr>
@@ -207,7 +209,7 @@ Jump to a part:
 
 #### Slot KeyM H4.8
 
-3D models: <code>M2_Socket_KeyM_H4.8</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H4.8_L3.15_M2</code>
+3D model: <code>M2_Slot_KeyM_H4.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H4.8_2230.png" width="400" alt="M2_Slot_KeyM_H4.8_2230"></td><td><a id="m2_slot_keym_h4.8_2230"></a><b><code>M2_Slot_KeyM_H4.8_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 4.80 mm<br>Card: 3.20 mm above the PCB<br>Stand-off: 3.15 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 1.5 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Foxconn AS0BC2x-S48Bx-7H</td></tr>
@@ -220,7 +222,7 @@ Jump to a part:
 
 #### Slot KeyM H5.8
 
-3D models: <code>M2_Socket_KeyM_H5.8</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H5.8_L4.00_M2</code>
+3D model: <code>M2_Slot_KeyM_H5.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H5.8_2230.png" width="400" alt="M2_Slot_KeyM_H5.8_2230"></td><td><a id="m2_slot_keym_h5.8_2230"></a><b><code>M2_Slot_KeyM_H5.8_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 5.80 mm max<br>Card: 4.05 mm above the PCB<br>Stand-off: 4.00 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 2.4 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT580M0x001</td></tr>
@@ -233,7 +235,7 @@ Jump to a part:
 
 #### Slot KeyM H6.4
 
-3D models: <code>M2_Socket_KeyM_H6.4</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H6.4_L4.87_M2</code>
+3D model: <code>M2_Slot_KeyM_H6.4_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H6.4_2230.png" width="400" alt="M2_Slot_KeyM_H6.4_2230"></td><td><a id="m2_slot_keym_h6.4_2230"></a><b><code>M2_Slot_KeyM_H6.4_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 6.40 mm<br>Card: 4.92 mm above the PCB<br>Stand-off: 4.87 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 3.2 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Foxconn 2E0BC2x-S64BM-xH</td></tr>
@@ -246,7 +248,7 @@ Jump to a part:
 
 #### Slot KeyM H6.7
 
-3D models: <code>M2_Socket_KeyM_H6.7</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H6.7_L4.95_M2</code>
+3D model: <code>M2_Slot_KeyM_H6.7_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H6.7_2230.png" width="400" alt="M2_Slot_KeyM_H6.7_2230"></td><td><a id="m2_slot_keym_h6.7_2230"></a><b><code>M2_Slot_KeyM_H6.7_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 6.70 mm<br>Card: 5.00 mm above the PCB<br>Stand-off: 4.95 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 3.3 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT670M0x412</td></tr>
@@ -259,7 +261,7 @@ Jump to a part:
 
 #### Slot KeyM H8.5
 
-3D models: <code>M2_Socket_KeyM_H8.5</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyM</code>, <code>M2_Standoff_H8.5_L6.60_M2</code>
+3D model: <code>M2_Slot_KeyM_H8.5_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyM/M2_Slot_KeyM_H8.5_2230.png" width="400" alt="M2_Slot_KeyM_H8.5_2230"></td><td><a id="m2_slot_keym_h8.5_2230"></a><b><code>M2_Slot_KeyM_H8.5_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key M<br>Socket: key M, 8.50 mm<br>Card: 6.66 mm above the PCB<br>Stand-off: 6.60 mm, M2, at (0, 29.10)<br>Under the SSD: parts up to 5.0 mm<br>PCB area: 23.00 × 37.325 mm<br>Drawing: Foxconn AS0BC2x-S85Bx-7H</td></tr>
@@ -273,7 +275,7 @@ Jump to a part:
 <a id="slot-b"></a>
 ## M2_Slot_KeyB
 
-The same for key B sockets. The 3D model is an SSD with B+M edge connector.
+The same for key B sockets. The SSD in the 3D model has a B+M edge connector.
 
 Jump to a part:
 
@@ -291,7 +293,7 @@ Jump to a part:
 
 #### Slot KeyB H2.3
 
-3D models: <code>M2_Socket_KeyB_H2.3</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.3_L0.35_M3</code>
+3D model: <code>M2_Slot_KeyB_H2.3_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.3_2230.png" width="400" alt="M2_Slot_KeyB_H2.3_2230"></td><td><a id="m2_slot_keyb_h2.3_2230"></a><b><code>M2_Slot_KeyB_H2.3_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key B+M<br>Socket: key B, 2.25 mm max<br>Card: 0.40 mm above the PCB<br>Stand-off: 0.35 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: M.2 specification only</td></tr>
@@ -303,7 +305,7 @@ Jump to a part:
 
 #### Slot KeyB H2.5
 
-3D models: <code>M2_Socket_KeyB_H2.5</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.5_L0.55_M3</code>
+3D model: <code>M2_Slot_KeyB_H2.5_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.5_2230.png" width="400" alt="M2_Slot_KeyB_H2.5_2230"></td><td><a id="m2_slot_keyb_h2.5_2230"></a><b><code>M2_Slot_KeyB_H2.5_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key B+M<br>Socket: key B, 2.45 mm max<br>Card: 0.60 mm above the PCB<br>Stand-off: 0.55 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT245B0x001</td></tr>
@@ -315,7 +317,7 @@ Jump to a part:
 
 #### Slot KeyB H2.8
 
-3D models: <code>M2_Socket_KeyB_H2.8</code>, <code>SSD_M2_&lt;size&gt;_S2_KeyBM</code>, <code>M2_Standoff_H2.8_L0.80_M3</code>
+3D model: <code>M2_Slot_KeyB_H2.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H2.8_2230.png" width="400" alt="M2_Slot_KeyB_H2.8_2230"></td><td><a id="m2_slot_keyb_h2.8_2230"></a><b><code>M2_Slot_KeyB_H2.8_2230</code></b><br>SSD: 2230 (22 × 30), single-sided, key B+M<br>Socket: key B, 2.75 mm max<br>Card: 0.85 mm above the PCB<br>Stand-off: 0.80 mm, M3, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT275B0x001</td></tr>
@@ -327,7 +329,7 @@ Jump to a part:
 
 #### Slot KeyB H3.2
 
-3D models: <code>M2_Socket_KeyB_H3.2</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H3.2_L1.45_M2</code>
+3D model: <code>M2_Slot_KeyB_H3.2_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H3.2_2230.png" width="400" alt="M2_Slot_KeyB_H3.2_2230"></td><td><a id="m2_slot_keyb_h3.2_2230"></a><b><code>M2_Slot_KeyB_H3.2_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 3.20 mm max<br>Card: 1.50 mm above the PCB<br>Stand-off: 1.45 mm, M2, at (0, 29.75)<br>Under the SSD: no parts<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT320B0x001, Foxconn AS0BC2x-S30Bx-7H</td></tr>
@@ -339,7 +341,7 @@ Jump to a part:
 
 #### Slot KeyB H4.2
 
-3D models: <code>M2_Socket_KeyB_H4.2</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H4.2_L2.45_M2</code>
+3D model: <code>M2_Slot_KeyB_H4.2_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H4.2_2230.png" width="400" alt="M2_Slot_KeyB_H4.2_2230"></td><td><a id="m2_slot_keyb_h4.2_2230"></a><b><code>M2_Slot_KeyB_H4.2_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 4.20 mm max<br>Card: 2.50 mm above the PCB<br>Stand-off: 2.45 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 0.8 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT420B0x001</td></tr>
@@ -351,7 +353,7 @@ Jump to a part:
 
 #### Slot KeyB H4.8
 
-3D models: <code>M2_Socket_KeyB_H4.8</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H4.8_L3.15_M2</code>
+3D model: <code>M2_Slot_KeyB_H4.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H4.8_2230.png" width="400" alt="M2_Slot_KeyB_H4.8_2230"></td><td><a id="m2_slot_keyb_h4.8_2230"></a><b><code>M2_Slot_KeyB_H4.8_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 4.80 mm<br>Card: 3.20 mm above the PCB<br>Stand-off: 3.15 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 1.5 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Foxconn AS0BC2x-S48Bx-7H</td></tr>
@@ -363,7 +365,7 @@ Jump to a part:
 
 #### Slot KeyB H5.8
 
-3D models: <code>M2_Socket_KeyB_H5.8</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H5.8_L4.00_M2</code>
+3D model: <code>M2_Slot_KeyB_H5.8_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H5.8_2230.png" width="400" alt="M2_Slot_KeyB_H5.8_2230"></td><td><a id="m2_slot_keyb_h5.8_2230"></a><b><code>M2_Slot_KeyB_H5.8_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 5.80 mm max<br>Card: 4.05 mm above the PCB<br>Stand-off: 4.00 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 2.4 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT580B0x001</td></tr>
@@ -375,7 +377,7 @@ Jump to a part:
 
 #### Slot KeyB H6.7
 
-3D models: <code>M2_Socket_KeyB_H6.7</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H6.7_L4.95_M2</code>
+3D model: <code>M2_Slot_KeyB_H6.7_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H6.7_2230.png" width="400" alt="M2_Slot_KeyB_H6.7_2230"></td><td><a id="m2_slot_keyb_h6.7_2230"></a><b><code>M2_Slot_KeyB_H6.7_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 6.70 mm<br>Card: 5.00 mm above the PCB<br>Stand-off: 4.95 mm, M2, at (0, 29.75)<br>Under the SSD: parts up to 3.3 mm<br>PCB area: 23.00 × 38.15 mm<br>Drawing: Amphenol MDT670B0x412</td></tr>
@@ -387,7 +389,7 @@ Jump to a part:
 
 #### Slot KeyB H8.5
 
-3D models: <code>M2_Socket_KeyB_H8.5</code>, <code>SSD_M2_&lt;size&gt;_D2_KeyBM</code>, <code>M2_Standoff_H8.5_L6.60_M2</code>
+3D model: <code>M2_Slot_KeyB_H8.5_&lt;size&gt;.step</code>, one file with socket, SSD, stand-off and screw
 
 <table>
 <tr><td width="426"><img src="images/M2_Slot_KeyB/M2_Slot_KeyB_H8.5_2230.png" width="400" alt="M2_Slot_KeyB_H8.5_2230"></td><td><a id="m2_slot_keyb_h8.5_2230"></a><b><code>M2_Slot_KeyB_H8.5_2230</code></b><br>SSD: 2230 (22 × 30), double-sided, key B+M<br>Socket: key B, 8.50 mm<br>Card: 6.66 mm above the PCB<br>Stand-off: 6.60 mm, M2, at (0, 29.10)<br>Under the SSD: parts up to 5.0 mm<br>PCB area: 23.00 × 37.325 mm<br>Drawing: Foxconn AS0BC2x-S85Bx-7H</td></tr>
@@ -867,6 +869,8 @@ Pitch is 0.50. Odd pin n sits at X = -9.25 + 0.25 (n - 1), even pin n at X = -9.
 
 **SSD models.** Card outline from [1] fig. 15 to 19: width 22.00, thickness 0.80, tab 19.85, shoulder at 4.00, notches 1.20 x 3.50, half hole Ø3.50 at the end. Components stay behind 4.00 on the top and 5.20 on the bottom and below 1.35 in height, which makes the models S2 (single-sided) and D2 (double-sided). The component layout is a plausible generic one, not a copy of a product.
 
+**Screw.** Wafer head screws from [1] section 2.5.5: option 1 (M3, fig. 75) with the flat stand-off, option 3 (M2, fig. 77) with the shouldered one. The head is drawn at its maximum size, Ø5.00 x 1.20, the shaft 2.00 (M3) or 2.50 (M2) long like the numbers printed in the two figures. The text of [1] calls 2 mm enough for every stand-off and leaves the length to the design, so choose the screw for the stand-off you buy. The thread is not drawn and the cross recess is decoration.
+
 ![SSD models](images/ssd_models.png)
 
 **Not covered:** keys C, D, F to L (reserved), 30 mm wide WWAN cards, 25 mm wide SSDs (2580, 25110), heatsinks, and sockets with a pattern of their own.
@@ -891,7 +895,7 @@ Pitch is 0.50. Odd pin n sits at X = -9.25 + 0.25 (n - 1), even pin n at X = -9.
 - KiCad 10.0.6, from schematic to board: a Compute Module 4 wired to a key M 2280 slot passes ERC on all PCIe nets, a swapped TX/RX pair is reported, and every pad gets its net.
 - KiCad 10.0.6 and 7.0.11: all 214 footprints load and pass DRC with default rules, stand-offs included. Both versions find the 3D models without a path variable.
 - KiCad 10.0.6: a part placed under each of the 155 module outlines is reported every time. 3D view and STEP export show every model in place.
-- STEP models: socket, card and stand-off do not intersect in any height and key combination, and every contact touches its gold finger. In six slots exported by KiCad, the hole in the PCB, the stand-off and the half hole of the SSD have the same axis.
+- STEP models: socket, card, stand-off and screw do not intersect in any height and key combination, and every contact touches its gold finger. All 95 sets were compared with the single parts: same solids, colours and positions. In six slots exported by KiCad, the hole in the PCB, the stand-off and the half hole of the SSD have the same axis.
 - H4.2 and H5.8: the card height was also checked against Amphenol's own 3D models of these sockets (not included here). The card fits their slot to within 0.03 mm and meets all 67 contacts.
 
 **Not tested: a real board.** Before you order boards, compare the footprint with the datasheet of the exact socket you buy, or print it 1:1.
