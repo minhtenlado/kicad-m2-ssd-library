@@ -1,0 +1,8 @@
+* text=auto
+*.kicad_mod text eol=lf
+*.kicad_sym text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.png binary
+# STEP files: keep them byte for byte and out of diffs
+*.step -text -diff linguist-generated=true
